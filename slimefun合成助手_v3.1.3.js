@@ -120,7 +120,7 @@ function findMutiBlockStructure() {
 
 function wait_next_container() {
     tick = 0
-    MAXTICKS = 10
+    MAXTICKS = 100
     while(Player.openInventory().getCurrentSyncId() == LastSyncId || Player.openInventory().getCurrentSyncId() == 0){
         // 等待打开容器 
         Client.waitTick(1)
@@ -228,20 +228,39 @@ function getItemIdBySlot(Index,inventory = Player.openInventory()) {
     }    
     else {
         if (Nbt.has("PublicBukkitValues")) {
-            let PublicBukkitValues = Nbt.get("PublicBukkitValues")
-            if(PublicBukkitValues.has("slimefun:slimefun_item")) {
-                return "slimefun:"+PublicBukkitValues.get("slimefun:slimefun_item").asString()
-            }
-            else if(PublicBukkitValues.has("slimefun:slimefun_guide_mode")) {
-                return "slimefun:slimefun_guide"
-            }
-            else{
-                return Item.getItemId() 
-            }
-        }
-        else{
-            return Item.getItemId() 
-        }
+			let PublicBukkitValues = Nbt.get("PublicBukkitValues")
+			if (PublicBukkitValues.has("slimefun:slimefun_item")) {
+				return "slimefun:" + PublicBukkitValues.get("slimefun:slimefun_item").asString()
+			}
+			else {
+				return PublicBukkitValues.asString()
+			}
+		}
+		if (Nbt.has("minecraft:custom_data")) {
+			let customData = Nbt.get("minecraft:custom_data")
+			if (customData.has("PublicBukkitValues")) {
+				let PublicBukkitValues = customData.get("PublicBukkitValues")
+				if (PublicBukkitValues.has("slimefun:slimefun_item")) {
+					return "slimefun:" + PublicBukkitValues.get("slimefun:slimefun_item").asString()
+				}
+				else {
+					return PublicBukkitValues.asString()
+				}
+			}
+		}
+		for (let key in Nbt) {
+			let child = Nbt.get(key)
+			if (child != null && child.has("PublicBukkitValues")) {
+				let PublicBukkitValues = child.get("PublicBukkitValues")
+				if (PublicBukkitValues.has("slimefun:slimefun_item")) {
+					return "slimefun:" + PublicBukkitValues.get("slimefun:slimefun_item").asString()
+				}
+				else {
+					return PublicBukkitValues.asString()
+				}
+			}
+		}
+		return Item.getItemId()
     }
 }
 
@@ -916,8 +935,10 @@ if (reverse) {
         
         if (Player.openInventory().getContainerTitle() != SF_TITLE) { return }
         if (event.mode == 6) { return }
-
-        if (event.slot == 16 && getItemIdBySlot(0)=="slimefun:_UI_BACK") {
+		if (event.slot == 16 && getItemIdBySlot(0)=="slimefun:_UI_BACK") {
+			Chat.log("添加合成按钮转移到该格左侧")
+		}
+        if (event.slot == 15 && getItemIdBySlot(0)=="slimefun:_UI_BACK") {
             current_item_id = getItemIdBySlot(16)
 
             // Chat.log(current_item_id)
